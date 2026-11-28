@@ -42,7 +42,7 @@ public final class Panels {
     private static final TextColor HINT = TextColor.color(0x7FA8D8);
     private static final TextColor ACCENT = TextColor.color(0x5AD2FF);
 
-    private static final class Draft {
+    static final class Draft {
         String itemText = "60s";
         String borderText = "5m";
         String speed = "SEDANG";
@@ -148,7 +148,116 @@ public final class Panels {
         List<ActionButton> buttons = new ArrayList<>();
         buttons.add(btn(plugin, p, Hud.ICO_USERS, "Menu Team", NamedTextColor.AQUA,
                 () -> id.zetminigames.team.TeamPanels.open(plugin, p)));
-, once()));
+        if (hasPendingTeamInvite(plugin, p)) {
+            buttons.add(btn(plugin, p, Hud.ICO_CHECK, "Pilih Roster BR", NamedTextColor.GREEN,
+                    () -> openBrPickRoster(plugin, p, false, null)));
+        }
+        Dialog dialog = Dialog.create(b -> b.empty()
+                .base(DialogBase.builder(title(plugin, p, "Panel")).body(body).build())
+                .type(DialogType.multiAction(buttons, null, 1)));
+        p.showDialog(dialog);
+    }
+
+    public static void openMain(ArenaZ plugin, Player p) {
+        List<ActionButton> buttons = new ArrayList<>();
+        for (GameType t : GameType.values()) {
+            buttons.add(btn(plugin, p, Hud.ICO_PLAY, t.label, NamedTextColor.YELLOW, () -> {
+                if (t == GameType.BATTLEROYALE) createBrLobby(plugin, p);
+                else openSettings(plugin, p, draftOf(t), null);
+            }));
+        }
+        buttons.add(btn(plugin, p, Hud.ICO_USERS, "Menu Team", NamedTextColor.AQUA,
+                () -> id.zetminigames.team.TeamPanels.open(plugin, p)));
+        Dialog dialog = Dialog.create(b -> b.empty()
+                .base(DialogBase.builder(title(plugin, p, "Panel Games"))
+                        .body(List.of(DialogBody.plainMessage(Component.text("Pilih game", HINT), W)))
+                        .build())
+                .type(DialogType.multiAction(buttons, null, 1)));
+        p.showDialog(dialog);
+    }
+
+    private static DialogInput choice(String key, String label, List<SingleOptionDialogInput.OptionEntry> entries) {
+        return DialogInput.singleOption(key, Component.text(label, NamedTextColor.WHITE), entries).width(W).build();
+    }
+
+    private static void openSettings(ArenaZ plugin, Player host, Draft d, String error) {
+        List<DialogBody> body = new ArrayList<>();
+        body.add(step(plugin, host, 1, "SETTING"));
+        if (error != null) {
+            body.add(DialogBody.plainMessage(Component.text(error, NamedTextColor.RED, TextDecoration.BOLD), W));
+        }
+
+        List<DialogInput> inputs = new ArrayList<>();
+        switch (d.type) {
+            case DEATHSWAP -> inputs.add(field("swap", "Interval TP (contoh 5m, 90s)", d.swapText));
+            case MACE -> inputs.add(field("mace", "Timer mace (contoh 15s)", d.maceText));
+            default -> {
+                inputs.add(field("item", "Interval item (contoh 60s)", d.itemText));
+                inputs.add(field("border", "Border mulai mengecil (contoh 5m)", d.borderText));
+                List<SingleOptionDialogInput.OptionEntry> sp = new ArrayList<>();
+                for (ShrinkSpeed s : ShrinkSpeed.values()) {
+                    sp.add(SingleOptionDialogInput.OptionEntry.create(s.name(),
+                            Component.text(s.label), s.name().equals(d.speed)));
+                }
+                inputs.add(choice("speed", "Kecepatan border", sp));
+                List<SingleOptionDialogInput.OptionEntry> mp = new ArrayList<>();
+                mp.add(SingleOptionDialogInput.OptionEntry.create("RANDOM",
+                        Component.text("Random"), "RANDOM".equals(d.map)));
+                for (PofMap m : PofMap.values()) {
+                    mp.add(SingleOptionDialogInput.OptionEntry.create(m.name(),
+                            Component.text(m.label, m.color), m.name().equals(d.map)));
+                }
+                inputs.add(choice("map", "Map", mp));
+            }
+        }
+        inputs.add(field("rounds", "Jumlah ronde (1-10)", d.rounds));
+        inputs.add(toggle("draw", "Seri kalau menang sama", d.draw));
+        inputs.add(toggle("skip", "Berhenti lebih awal kalau pemenang pasti", d.skip));
+        if (d.type == GameType.DEATHSWAP) {
+            inputs.add(toggle("unique", "Gak boleh mati jebakan sama 2x", d.unique));
+        }
+        inputs.add(toggle("test", "Mode tes (boleh sendirian)", d.test));
+        if (d.type == GameType.POF) {
+            inputs.add(field("pillars", "Jumlah pilar (mode tes)", d.testPillars));
+        }
+
+        ActionButton next = ActionButton.create(
+                lab(plugin, host, Hud.ICO_PLAY, Component.text("Lanjut", NamedTextColor.GREEN, TextDecoration.BOLD)), null, HALF,
+                DialogAction.customClick((view, audience) -> {
+                    switch (d.type) {
+                        case DEATHSWAP -> d.swapText = nz(view.getText("swap"), d.swapText);
+                        case MACE -> d.maceText = nz(view.getText("mace"), d.maceText);
+                        default -> {
+                            d.itemText = nz(view.getText("item"), d.itemText);
+                            d.borderText = nz(view.getText("border"), d.borderText);
+                            d.speed = nz(view.getText("speed"), d.speed);
+                            d.map = nz(view.getText("map"), d.map);
+                            d.testPillars = nz(view.getText("pillars"), d.testPillars);
+                        }
+                    }
+                    d.rounds = nz(view.getText("rounds"), d.rounds);
+                    d.draw = "1".equals(view.getText("draw"));
+                    d.skip = "1".equals(view.getText("skip"));
+                    d.test = "1".equals(view.getText("test"));
+                    if (d.type == GameType.DEATHSWAP) d.unique = "1".equals(view.getText("unique"));
+
+                    String err = null;
+                    if (d.type == GameType.DEATHSWAP) {
+                        int v = parseTime(d.swapText);
+                        if (v < GameSettings.MIN_SWAP_SEC) err = "Interval TP minimal " + GameSettings.MIN_SWAP_SEC + " detik.";
+                    } else if (d.type == GameType.MACE) {
+                        if (parseTime(d.maceText) < 1) err = "Timer mace gak valid (contoh 15s).";
+                    } else {
+                        if (parseTime(d.itemText) < 1) err = "Interval item gak valid (contoh 60s).";
+                        else if (parseTime(d.borderText) < 1) err = "Waktu border gak valid (contoh 5m).";
+                    }
+                    if (err == null && parseRounds(d.rounds) < 1) err = "Ronde harus 1-10.";
+                    final String error2 = err;
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (error2 != null) openSettings(plugin, host, d, error2);
+                        else openPlayers(plugin, host, d, null);
+                    });
+                }, once()));
         ActionButton cancel = ActionButton.create(lab(plugin, host, Hud.ICO_CROSS, Component.text("Batal", NamedTextColor.RED)), null, HALF, null);
 
         Dialog dialog = Dialog.create(b -> b.empty()
@@ -158,7 +267,7 @@ public final class Panels {
         host.showDialog(dialog);
     }
 
-    private static void openPlayers(ArenaZ plugin, Player host, Draft d, String error) {
+    static void openPlayers(ArenaZ plugin, Player host, Draft d, String error) {
         List<Player> others = new ArrayList<>();
         for (Player o : Bukkit.getOnlinePlayers()) {
             if (o.equals(host) || plugin.manager().busy(o.getUniqueId())) continue;
@@ -561,6 +670,57 @@ public final class Panels {
 
         Dialog dialog = Dialog.create(b -> b.empty()
                 .base(DialogBase.builder(banner(plugin, host, lobby.settings.type, "Undang"))
+                        .body(body).inputs(inputs).build())
+                .type(DialogType.confirmation(send, back)));
+        host.showDialog(dialog);
+    }
+
+    private static void openBrInviteSpec(ArenaZ plugin, Player host, String error) {
+        Lobby lobby = plugin.manager().lobbyOf(host.getUniqueId());
+        if (lobby == null) { openMain(plugin, host); return; }
+        List<Player> others = new ArrayList<>();
+        for (Player o : Bukkit.getOnlinePlayers()) {
+            if (o.equals(host) || plugin.manager().busy(o.getUniqueId())) continue;
+            others.add(o);
+            if (others.size() >= 30) break;
+        }
+
+        List<DialogBody> body = new ArrayList<>();
+        body.add(DialogBody.plainMessage(Component.text("Pilih spectator (gak ikut fight)", HINT), W));
+        if (others.isEmpty()) {
+            body.add(DialogBody.plainMessage(Component.text("Gak ada yang online", NamedTextColor.DARK_GRAY), W));
+        }
+        if (error != null) {
+            body.add(DialogBody.plainMessage(Component.text(error, NamedTextColor.RED, TextDecoration.BOLD), W));
+        }
+
+        List<DialogInput> inputs = new ArrayList<>();
+        for (int i = 0; i < others.size(); i++) {
+            inputs.add(DialogInput.bool("inv_" + i, Component.text(others.get(i).getName(), NamedTextColor.WHITE))
+                    .initial(false).build());
+        }
+
+        ActionButton send = ActionButton.create(
+                lab(plugin, host, Hud.ICO_PLAY, Component.text("Undang", NamedTextColor.GREEN, TextDecoration.BOLD)), null, HALF,
+                DialogAction.customClick((view, audience) -> {
+                    List<Player> picked = new ArrayList<>();
+                    for (int i = 0; i < others.size(); i++) {
+                        if (Boolean.TRUE.equals(view.getBoolean("inv_" + i)) && others.get(i).isOnline()) {
+                            picked.add(others.get(i));
+                        }
+                    }
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        String err = plugin.manager().inviteSpectator(host, picked);
+                        if (err != null) openBrInviteSpec(plugin, host, err);
+                        else openBrHost(plugin, host, null);
+                    });
+                }, once()));
+        ActionButton back = ActionButton.create(lab(plugin, host, Hud.ICO_BACK, Component.text("Kembali", NamedTextColor.GRAY)), null, HALF,
+                DialogAction.customClick((view, audience) ->
+                        Bukkit.getScheduler().runTask(plugin, () -> openBrHost(plugin, host, null)), once()));
+
+        Dialog dialog = Dialog.create(b -> b.empty()
+                .base(DialogBase.builder(banner(plugin, host, lobby.settings.type, "Undang Spectator"))
                         .body(body).inputs(inputs).build())
                 .type(DialogType.confirmation(send, back)));
         host.showDialog(dialog);

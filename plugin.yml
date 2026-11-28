@@ -1,0 +1,39 @@
+name: ArenaZ
+version: ${project.version}
+main: id.zetminigames.ArenaZ
+api-version: '1.21'
+description: Kumpulan minigame (Pillar of Fortune, Deathswap, Mace Roulette, Battle Royale) + Team
+commands:
+  panel:
+    description: Panel games (admin) / lobby aktif
+    usage: /panel
+    permission: pof.use
+  teamroster:
+    description: Pilih roster team untuk undangan BR Team
+    aliases: [roster, tr]
+    usage: /teamroster
+    permission: pof.use
+  pause:
+    description: Pause Battle Royale (spectator only)
+    usage: /pause
+    permission: pof.use
+  unpause:
+    description: Unpause BR (cuma yang /pause)
+    usage: /unpause
+    permission: pof.use
+  pof:
+    description: Command internal minigame (ready, leave, cancel)
+    usage: /pof <ready|leave|cancel>
+    permission: pof.use
+  teamup:
+    description: Buka menu team
+    aliases: [tu, team]
+    usage: /teamup [accept|deny|leave|hud]
+    permission: pof.use
+permissions:
+  pof.use:
+    description: Boleh main minigame / team / panel player
+    default: true
+  pof.admin:
+    description: Boleh buka panel games dan buat lobby
+    default: op

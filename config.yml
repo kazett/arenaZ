@@ -1,0 +1,58 @@
+# Team (max 4)
+team:
+  hud-enabled: true
+  nametag-enabled: true
+
+# Resource pack HUD. Isi url + sha1 dari release "latest-build". Kosong = HUD custom mati.
+resource-pack:
+  url: ""
+  sha1: ""
+  required: true
+  prompt: "Resource pack ArenaZ"
+
+# Tuning HUD (pixel)
+hud:
+  # Lebar kepala pemain. Kalau X gak pas, coba 8 / 9 / 10.
+  head-advance: 8
+  # Lebar slot kepala, minimal 10.
+  slot-width: 11
+
+battleroyale:
+  # Versi config. Di bawah 3 = nilai lama ditimpa otomatis.
+  rev: 3
+  center:
+    # true = cari titik tengah daratan, false = pakai x/z.
+    auto: true
+    x: 0
+    z: 0
+  sky:
+    y: 300
+    radius: 24
+  # Waktu di platform sebelum countdown (detik)
+  ready-seconds: 30
+  zone:
+    start-size: 1000
+    final-size: 20
+    # Jumlah tahap zona, diacak min-max
+    min-stages: 8
+    max-stages: 12
+    # Detik sampai zona final-size (1200 = menit 20)
+    total-seconds: 1200
+    min-wait-seconds: 45
+    min-shrink-seconds: 30
+    damage: 1.0
+    # Zona paksa setelah total-seconds: size-1 di +gap, size-2 di +2*gap
+    force-gap-seconds: 300
+    force-shrink-seconds: 60
+    force-size-1: 10
+    force-size-2: 1
+  # PVP aktif setelah platform hancur (detik)
+  pvp-delay-seconds: 100
+  # Chest diisi ulang di detik ke- (600 = menit 10)
+  chest-refill-seconds: 600
+
+deathswap:
+  # Mati kena jebakan lawan = maks sekian detik setelah TP (dibatasi setengah interval TP)
+  trap-window-sec: 30
+  # ...dan dalam radius sekian block dari titik tujuan TP
+  trap-radius: 40

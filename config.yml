@@ -18,7 +18,7 @@ hud:
   slot-width: 11
 
 battleroyale:
-  # Versi config. Di bawah 3 = nilai lama ditimpa otomatis.
+  # Versi config. Di bawah 4 = nilai lama ditimpa otomatis.
   rev: 3
   center:
     # true = cari titik tengah daratan, false = pakai x/z.

@@ -45,6 +45,7 @@ public class ArenaZ extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new GameListener(manager), this);
         Bukkit.getPluginManager().registerEvents(new PackListener(this), this);
         Bukkit.getPluginManager().registerEvents(new SecretKit(this), this);
+        Bukkit.getPluginManager().registerEvents(new id.zetminigames.panel.PofGui.Events(this), this);
         Bukkit.getPluginManager().registerEvents(new TeamListener(this), this);
         teamTags.refreshAll();
 

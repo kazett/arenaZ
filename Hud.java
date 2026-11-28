@@ -22,6 +22,12 @@ public final class Hud {
     /** Font kedua: ascii + ikon border digambar lebih ke bawah (baris ke-4 panel). */
     public static final Key FONT_LOW = Key.key("zetminigames", "hud_low");
     public static final String ICON_BORDER = "\uE00A";
+    /** Font HUD team: plate (kiri/tengah/kanan, diwarnai warna team) + ikon shield + ascii. */
+    public static final Key FONT_TEAM = Key.key("zetminigames", "hud_team");
+    public static final String TEAM_L = "\uE070";
+    public static final String TEAM_M = "\uE071";
+    public static final String TEAM_R = "\uE072";
+    public static final String TEAM_ICON = "\uE073";
     /** Font ketiga: ascii digambar di baris paling atas (sejajar baris kepala). */
     public static final Key FONT_TOP = Key.key("zetminigames", "hud_top");
     /** Font HUD bawah (di atas hotbar, dikirim lewat actionbar): panel + ikon api + ascii normal. */
@@ -247,6 +253,35 @@ public final class Hud {
         return r.out.shadowColor(ShadowColor.none());
     }
 
+    /** HUD team: plate warna team + ikon shield + nama team (huruf besar), rata tengah. */
+    public static Component buildTeam(String name, int tint) {
+        String text = name.toUpperCase(java.util.Locale.ROOT);
+        int tw = width(text);
+        int content = 8 + 4 + tw;                       // ikon 8 + jarak 4 + teks
+        int n = Math.max(2, (int) Math.ceil((content + 12 - 8) / 8.0));
+        int plate = 8 + 8 * n;
+        TextColor tc = TextColor.color(tint);
+
+        Row r = new Row();
+        r.tinted(TEAM_L, 5, tc);
+        r.shift(-1);
+        for (int i = 0; i < n; i++) {
+            r.tinted(TEAM_M, 9, tc);
+            r.shift(-1);
+        }
+        r.tinted(TEAM_R, 5, tc);
+        r.shift(-1);
+
+        int x0 = (plate - content) / 2;
+        r.shiftTo(x0);
+        r.glyph(TEAM_ICON, GLYPH8_ADV, FONT_TEAM);
+        r.shiftTo(x0 + 12);
+        r.text(text, TextColor.color(0xFFFFFF), FONT_TEAM);
+
+        r.shiftTo(plate);
+        return r.out.shadowColor(ShadowColor.none());
+    }
+
     /** HUD bawah Battle Royale (di atas hotbar): panah + jarak ke zona di kiri, jumlah kill di kanan. */
     public static Component buildBrBottom(BrData d) {
         Row r = new Row();
@@ -333,6 +368,11 @@ public final class Hud {
 
         void glyph(String s, int adv, Key font) {
             out = out.append(Component.text(s).font(font));
+            c += adv;
+        }
+
+        void tinted(String s, int adv, TextColor color) {
+            out = out.append(Component.text(s, color).font(FONT_TEAM));
             c += adv;
         }
 

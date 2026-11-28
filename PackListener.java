@@ -35,7 +35,10 @@ public class PackListener implements Listener {
                 || st == PlayerResourcePackStatusEvent.Status.FAILED_RELOAD
                 || st == PlayerResourcePackStatusEvent.Status.INVALID_URL) {
             plugin.setPackReady(e.getPlayer().getUniqueId(), false);
+        } else {
+            return;
         }
+        plugin.teamHud().refresh(e.getPlayer());
     }
 
     @EventHandler

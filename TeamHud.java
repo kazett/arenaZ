@@ -1,6 +1,7 @@
 package id.zetminigames.team;
 
 import id.zetminigames.ArenaZ;
+import id.zetminigames.hud.Hud;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -15,8 +16,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * HUD team 1 baris — nama + online count.
- * Bossbar full-width = flex di semua resolusi tanpa numpuk.
+ * HUD team: nama team doang.
+ * Pack ke-load = plate custom (font hud_team), belum = bossbar teks biasa.
  * Auto-off saat match minigame.
  */
 public class TeamHud {
@@ -64,26 +65,20 @@ public class TeamHud {
             detach(p.getUniqueId());
             return;
         }
-        int online = plugin.teams().onlineMembers(t).size();
-        boolean leader = t.isLeader(p.getUniqueId());
-
-        Component name = Component.empty()
-                .append(Component.text(t.getName(), t.getColor(), TextDecoration.BOLD))
-                .append(Component.text("  ", NamedTextColor.DARK_GRAY))
-                .append(Component.text(online + "/" + t.size(), NamedTextColor.GRAY));
-        if (leader) {
-            name = name.append(Component.text("  ·  ", NamedTextColor.DARK_GRAY))
-                    .append(Component.text("KETUA", NamedTextColor.GOLD));
-        }
+        boolean pack = plugin.packReady(p);
+        Component name = pack
+                ? Hud.buildTeam(t.getName(), t.getColor().value())
+                : Component.text(t.getName(), t.getColor(), TextDecoration.BOLD);
+        BossBar.Color barColor = pack ? BossBar.Color.WHITE : bossColor(t.getColor());
 
         BossBar bar = bars.get(p.getUniqueId());
         if (bar == null) {
-            bar = BossBar.bossBar(name, 1f, bossColor(t.getColor()), BossBar.Overlay.PROGRESS);
+            bar = BossBar.bossBar(name, 1f, barColor, BossBar.Overlay.PROGRESS);
             bars.put(p.getUniqueId(), bar);
             p.showBossBar(bar);
         } else {
             bar.name(name);
-            bar.color(bossColor(t.getColor()));
+            bar.color(barColor);
         }
     }
 

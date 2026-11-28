@@ -181,6 +181,10 @@ public final class Panels {
     }
 
     private static void openSettings(ArenaZ plugin, Player host, Draft d, String error) {
+        if (d.type == GameType.POF && error == null && PofGui.enabled(plugin, host)) {
+            PofGui.open(plugin, host, d);
+            return;
+        }
         List<DialogBody> body = new ArrayList<>();
         body.add(step(plugin, host, 1, "SETTING"));
         if (error != null) {

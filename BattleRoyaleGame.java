@@ -1081,15 +1081,19 @@ public class BattleRoyaleGame implements Match, Listener {
                 for (UUID id : order) {
                     String tk = teamOf.get(id);
                     if (tk == null) tk = "solo:" + names.getOrDefault(id, "?");
+                    var tm = plugin.teams().get(tk);
+                    if (tm != null) tk = tm.getName();
                     teamPlayers.computeIfAbsent(tk, k -> new ArrayList<>()).add(names.getOrDefault(id, "?"));
                     teamKills.merge(tk, kills.getOrDefault(id, 0), Integer::sum);
                 }
             } else {
-                // One for All: tiap player = "slot" sendiri biar tetap tercatat
+                // One for All: dicatat per nama team permanen (kalau gak punya team, pakai nama player)
                 for (UUID id : order) {
                     String n = names.getOrDefault(id, "?");
-                    teamPlayers.put(n, List.of(n));
-                    teamKills.put(n, kills.getOrDefault(id, 0));
+                    var tm = plugin.teams().of(id);
+                    String key = tm != null ? tm.getName() : n;
+                    teamPlayers.computeIfAbsent(key, k -> new ArrayList<>()).add(n);
+                    teamKills.merge(key, kills.getOrDefault(id, 0), Integer::sum);
                 }
             }
 

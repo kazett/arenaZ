@@ -34,7 +34,7 @@ public final class Hud {
     public static final Key FONT_BOTTOM = Key.key("zetminigames", "hud_bottom");
     public static final String BOTTOM_PANEL = "\uE060";
     public static final String ICON_LAVA = "\uE061";
-    public static final int BOTTOM_W = 120;
+    public static final int BOTTOM_W = 140;
     // ikon Battle Royale (hud_br.png)
     public static final String ICON_ZONE = "\uE040";
     public static final String ICON_PVP = "\uE041";
@@ -67,9 +67,9 @@ public final class Hud {
     public static final String ICON_ALIVE = "\uE003";
     public static final int BAR_BASE = 0xE010;
 
-    public static final int PANEL_W = 150;
+    public static final int PANEL_W = 184;
     public static final int GLYPH8_ADV = 9;      // glyph lebar 8 => advance 9
-    public static final int BAR_CHUNKS = 13;
+    public static final int BAR_CHUNKS = 16;
     public static final int CHUNK_W = 10;
     public static final int FRAME_W = 10;       // frame kepala 10px => advance 11
 
@@ -207,9 +207,9 @@ public final class Hud {
                          int arrow, String distText, int distColor, int kills, boolean test) {}
 
     /**
-     * HUD Battle Royale (panel 4 baris):
-     * baris 1 = fase zona (kiri) + timer (kanan), baris 2 = PVP (kiri) + jumlah hidup (kanan),
-     * baris 3 = bar waktu zona, baris 4 = panah + jarak ke zona (kiri) + kill (kanan).
+     * HUD Battle Royale (panel tengah 3 baris):
+     * baris 1 = fase zona (kiri) + timer (kanan), baris 2 = status PVP (tengah), baris 3 = bar waktu zona.
+     * Jumlah hidup, kill, dan roster team ada di sidebar kanan (SideHud); panah + jarak zona di actionbar bawah.
      */
     public static Component buildBr(BrData d) {
         Row r = new Row();
@@ -223,21 +223,17 @@ public final class Hud {
         r.shiftTo(PANEL_W - 6 - width(d.timer()));
         r.text(d.timer(), TextColor.color(0xFFFFFF), FONT_TOP);
 
-        // Baris 2 (font utama): PVP + jumlah hidup
-        r.shiftTo(6);
+        // Baris 2 (font utama): status PVP, rata tengah. (jumlah hidup / kill / roster pindah ke sidebar kanan)
+        String pvp = d.pvp() + (d.test() ? "  [TES]" : "");
+        int content = GLYPH8_ADV + 2 + width(pvp);
+        r.shiftTo(Math.max(6, (PANEL_W - content) / 2));
         r.glyph(ICON_PVP, GLYPH8_ADV);
         r.shift(2);
         r.text(d.pvp(), TextColor.color(d.pvpColor()));
         if (d.test()) {
-            r.shiftTo(72);
+            r.shift(6);
             r.text("[TES]", TextColor.color(0xFFAA00));
         }
-        String cnt = d.alive() + "/" + d.total();
-        int xText = PANEL_W - 7 - width(cnt);
-        r.shiftTo(xText - 2 - GLYPH8_ADV);
-        r.glyph(ICON_ALIVE, GLYPH8_ADV);
-        r.shift(2);
-        r.text(cnt, TextColor.color(0xFFFFFF));
 
         // Baris 3: bar kuning (isi = sisa waktu fase)
         int totalPx = BAR_CHUNKS * CHUNK_W;

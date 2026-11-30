@@ -6,10 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Team pure: nama, warna, leader, member. Tanpa rank / vault / perm. */
+/** Team pure: nama, warna, leader, member. Tanpa rank / vault / perm. Jumlah member bebas (roster BR yang milih pemain main). */
 public class Team {
-    public static final int MAX_MEMBERS = 4;
-
     private final String name;
     private UUID leader;
     private final Map<UUID, String> members = new LinkedHashMap<>();

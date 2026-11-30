@@ -40,7 +40,9 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
+import id.zetminigames.core.MatchHistory;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -463,20 +465,29 @@ public class DeathSwapGame implements Match {
         } else if (ids.size() < 2) {
             return;
         }
-        ThreadLocalRandom rng = ThreadLocalRandom.current();
-        for (UUID id : ids) {
-            if (ids.size() < 2) break;
-            UUID target;
+        if (ids.size() >= 2) {
+            List<UUID> targets = new ArrayList<>(ids);
+            boolean fixedPoint;
             do {
-                target = ids.get(rng.nextInt(ids.size()));
-            } while (target.equals(id));
-            Player p = Bukkit.getPlayer(id);
-            if (p == null) continue;
-            Location dest = spots.get(target).clone();
-            dest.setYaw(p.getLocation().getYaw());
-            dest.setPitch(p.getLocation().getPitch());
-            p.teleport(dest);
-            markSwap(id, dest);
+                Collections.shuffle(targets, ThreadLocalRandom.current());
+                fixedPoint = false;
+                for (int i = 0; i < ids.size(); i++) {
+                    if (ids.get(i).equals(targets.get(i))) {
+                        fixedPoint = true;
+                        break;
+                    }
+                }
+            } while (fixedPoint);
+            for (int i = 0; i < ids.size(); i++) {
+                UUID id = ids.get(i);
+                Player p = Bukkit.getPlayer(id);
+                if (p == null) continue;
+                Location dest = spots.get(targets.get(i)).clone();
+                dest.setYaw(p.getLocation().getYaw());
+                dest.setPitch(p.getLocation().getPitch());
+                p.teleport(dest);
+                markSwap(id, dest);
+            }
         }
         for (Player p : participants()) {
             CustomTitle.show(plugin, p, CustomTitle.banner(CustomTitle.BANNER_SWAP),
@@ -686,6 +697,7 @@ public class DeathSwapGame implements Match {
     }
 
     private void showChampion(UUID winner) {
+        recordHistory("WINNER", List.of(winner));
         msg(Component.text("Winner: ", NamedTextColor.GOLD)
                 .append(Component.text(names.get(winner), NamedTextColor.YELLOW, TextDecoration.BOLD)));
         if (settings.rounds > 1 || bonus) msg(standings());
@@ -706,6 +718,7 @@ public class DeathSwapGame implements Match {
     }
 
     private void showDraw(List<UUID> top) {
+        recordHistory("DRAW", top);
         int w = wins.getOrDefault(top.get(0), 0);
         msg(Component.text("DRAW! ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD)
                 .append(Component.text(joinNames(top) + " (" + w + " win)", NamedTextColor.WHITE)));
@@ -732,12 +745,28 @@ public class DeathSwapGame implements Match {
     }
 
     private void showNone() {
+        recordHistory("NO_WINNER", List.of());
         Title.Times times = Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(6), Duration.ofMillis(800));
         for (Player p : participants()) {
             p.showTitle(Title.title(Component.text("GAME OVER", NamedTextColor.GRAY, TextDecoration.BOLD),
                     Component.text("No winner", NamedTextColor.DARK_GRAY), times));
         }
         endTask = Bukkit.getScheduler().runTaskLater(plugin, this::cleanup, 160L);
+    }
+
+
+    /** Catat hasil match ke history/ds/ (satu match = satu file). */
+    private void recordHistory(String result, List<UUID> winnerIds) {
+        try {
+            java.util.Map<String, Integer> pl = new java.util.LinkedHashMap<>();
+            for (java.util.Map.Entry<UUID, String> e : names.entrySet()) pl.put(e.getValue(), wins.getOrDefault(e.getKey(), 0));
+            List<String> wn = new ArrayList<>();
+            for (UUID id : winnerIds) wn.add(names.getOrDefault(id, "?"));
+            MatchHistory.writeRounds(plugin, MatchHistory.DS, "Deathswap",
+                    settings.rounds, roundNo, result, wn, pl, settings.testMode);
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Gagal tulis history ds: " + ex.getMessage());
+        }
     }
 
     private void celebrate(Player w) {

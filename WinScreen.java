@@ -47,6 +47,17 @@ public final class WinScreen {
         return out.shadowColor(ShadowColor.none());
     }
 
+    public static Component titleBanner(String banner) {
+        return Component.empty().append(glyph(banner)).shadowColor(ShadowColor.none());
+    }
+
+    public static Component subtitleTeam(String teamName, NamedTextColor color) {
+        return Component.empty()
+                .append(glyph(Hud.LOGO))
+                .append(Component.text(" " + teamName + " ", color, TextDecoration.BOLD))
+                .append(glyph(Hud.LOGO));
+    }
+
     public static Component subtitle(String name) {
         return Component.empty()
                 .append(glyph(Hud.LOGO))

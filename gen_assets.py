@@ -77,21 +77,22 @@ def sprite(rows, pal):
     return im
 
 # ================= HUD PANELS =================
-# Panel utama 150x42 (4 baris)
-p = panel(150, 42, round_=3)
+# Panel utama PWx42 (4 baris) — lebar harus sama dengan Hud.PANEL_W
+PW = 184
+p = panel(PW, 42, round_=3)
 d = ImageDraw.Draw(p)
 # garis pemisah halus (glass divider)
 div = (50, 100, 170, 160)
-d.line([(6, 12), (143, 12)], fill=div)
-d.line([(6, 32), (143, 32)], fill=div)
+d.line([(6, 12), (PW - 7, 12)], fill=div)
+d.line([(6, 32), (PW - 7, 32)], fill=div)
 # aksen cyan tipis di atas
-d.line([(8, 1), (141, 1)], fill=CYAN)
+d.line([(8, 1), (PW - 9, 1)], fill=CYAN)
 p.save("hud_panel.png")
 
-# Panel BR 150x34 (3 baris)
-pb = panel(150, 34, round_=3)
-ImageDraw.Draw(pb).line([(6, 12), (143, 12)], fill=div)
-ImageDraw.Draw(pb).line([(8, 1), (141, 1)], fill=CYAN)
+# Panel BR PWx34 (3 baris)
+pb = panel(PW, 34, round_=3)
+ImageDraw.Draw(pb).line([(6, 12), (PW - 7, 12)], fill=div)
+ImageDraw.Draw(pb).line([(8, 1), (PW - 9, 1)], fill=CYAN)
 pb.save("hud_panel_br.png")
 
 # Frame kepala 10x10
@@ -401,7 +402,7 @@ check(1, 0).save("ui_check_on.png")
 check(1, 1).save("ui_check_on_hl.png")
 
 # ================= HUD BOTTOM (actionbar) =================
-panel(120, 13, GLASS_TOP, GLASS_BOT, GLASS_EDGE, hl=GLASS_HL, round_=2).save("hud_bottom.png")
+panel(140, 13, GLASS_TOP, GLASS_BOT, GLASS_EDGE, hl=GLASS_HL, round_=2).save("hud_bottom.png")
 sprite(
     ["...Y....",
      "..XYX...",

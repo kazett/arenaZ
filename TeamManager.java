@@ -145,7 +145,6 @@ public class TeamManager {
     }
 
     public String addMember(Team t, UUID id, String name) {
-        if (t.size() >= Team.MAX_MEMBERS) return "Team penuh (max " + Team.MAX_MEMBERS + ").";
         if (byPlayer.containsKey(id)) return "Player itu udah di team lain.";
         t.getMembers().put(id, name);
         byPlayer.put(id, t);

@@ -44,6 +44,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
+import id.zetminigames.core.MatchHistory;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -720,6 +721,7 @@ public class PofGame implements Match {
 
     /** Layar juara (match selesai). */
     private void showChampion(UUID winner) {
+        recordHistory("WINNER", List.of(winner));
         msg(Component.text("Winner: ", NamedTextColor.GOLD)
                 .append(Component.text(names.get(winner), NamedTextColor.YELLOW, TextDecoration.BOLD)));
         if (settings.rounds > 1 || bonus) msg(standings());
@@ -741,6 +743,7 @@ public class PofGame implements Match {
 
     /** Layar SERI (opsi seri aktif dan win terbanyak sama). */
     private void showDraw(List<UUID> top) {
+        recordHistory("DRAW", top);
         int w = wins.getOrDefault(top.get(0), 0);
         msg(Component.text("DRAW! ", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD)
                 .append(Component.text(joinNames(top) + " (" + w + " win)", NamedTextColor.WHITE)));
@@ -768,6 +771,7 @@ public class PofGame implements Match {
 
     /** Match selesai tanpa pemenang. */
     private void showNone() {
+        recordHistory("NO_WINNER", List.of());
         Title.Times times = Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(6), Duration.ofMillis(800));
         for (Player p : participants()) {
             p.showTitle(Title.title(Component.text("GAME OVER", NamedTextColor.GRAY, TextDecoration.BOLD),
@@ -777,6 +781,21 @@ public class PofGame implements Match {
     }
 
     /** Kembang api kecil di atas pemenang. */
+
+    /** Catat hasil match ke history/pof/ (satu match = satu file). */
+    private void recordHistory(String result, List<UUID> winnerIds) {
+        try {
+            java.util.Map<String, Integer> pl = new java.util.LinkedHashMap<>();
+            for (java.util.Map.Entry<UUID, String> e : names.entrySet()) pl.put(e.getValue(), wins.getOrDefault(e.getKey(), 0));
+            List<String> wn = new ArrayList<>();
+            for (UUID id : winnerIds) wn.add(names.getOrDefault(id, "?"));
+            MatchHistory.writeRounds(plugin, MatchHistory.POF, "Pillar of Fortune",
+                    settings.rounds, roundNo, result, wn, pl, settings.testMode);
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Gagal tulis history pof: " + ex.getMessage());
+        }
+    }
+
     private void celebrate(Player w) {
         if (w == null || !w.isOnline() || world == null) return;
         for (int i = 0; i < 3; i++) {

@@ -6,12 +6,16 @@ import org.bukkit.Bukkit;
 import org.bukkit.scoreboard.Scoreboard;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /** Prefix nametag [TEAM] warna team. Satu baris, rapi tournament. */
 public class TeamNametag {
     private final ArenaZ plugin;
+    private final Set<UUID> suspended = new HashSet<>();
 
     public TeamNametag(ArenaZ plugin) {
         this.plugin = plugin;
@@ -25,6 +29,20 @@ public class TeamNametag {
         return Bukkit.getScoreboardManager().getMainScoreboard();
     }
 
+    /** Board utama + semua board pribadi sidebar (biar nametag team tetap kelihatan pas sidebar aktif). */
+    private List<Scoreboard> boards() {
+        List<Scoreboard> l = new ArrayList<>();
+        l.add(board());
+        if (plugin.sideHud() != null) l.addAll(plugin.sideHud().boards());
+        return l;
+    }
+
+    /** Salin semua team nametag ke board baru. */
+    public void sync(Scoreboard b) {
+        if (!enabled()) return;
+        for (Team t : plugin.teams().all()) apply(b, t);
+    }
+
     private String sbName(Team t) {
         String n = "zm_" + t.getKey();
         if (n.length() > 16 || !n.matches("[a-zA-Z0-9_]+")) {
@@ -36,7 +54,10 @@ public class TeamNametag {
 
     public void refresh(Team t) {
         if (!enabled() || t == null) return;
-        Scoreboard b = board();
+        for (Scoreboard b : boards()) apply(b, t);
+    }
+
+    private void apply(Scoreboard b, Team t) {
         org.bukkit.scoreboard.Team st = b.getTeam(sbName(t));
         if (st == null) st = b.registerNewTeam(sbName(t));
         // pure nama team, tanpa rank
@@ -50,6 +71,7 @@ public class TeamNametag {
 
         List<String> names = new ArrayList<>();
         for (UUID id : t.getMembers().keySet()) {
+            if (suspended.contains(id)) continue;
             String n = t.nameOf(id);
             if (!n.equals("?")) names.add(n);
         }
@@ -63,19 +85,37 @@ public class TeamNametag {
 
     public void clear(String playerName) {
         if (!enabled() || playerName == null) return;
-        Scoreboard b = board();
-        org.bukkit.scoreboard.Team st = b.getEntryTeam(playerName);
-        if (st != null && st.getName().startsWith("zm_")) {
-            st.removeEntry(playerName);
-            if (st.getEntries().isEmpty()) st.unregister();
+        for (Scoreboard b : boards()) {
+            org.bukkit.scoreboard.Team st = b.getEntryTeam(playerName);
+            if (st != null && st.getName().startsWith("zm_")) {
+                st.removeEntry(playerName);
+                if (st.getEntries().isEmpty()) st.unregister();
+            }
+        }
+    }
+
+    public void suspend(Collection<UUID> ids) {
+        for (UUID id : ids) {
+            suspended.add(id);
+            Team t = plugin.teams().of(id);
+            if (t != null) clear(t.nameOf(id));
+        }
+    }
+
+    public void resume(Collection<UUID> ids) {
+        for (UUID id : ids) suspended.remove(id);
+        for (UUID id : ids) {
+            Team t = plugin.teams().of(id);
+            if (t != null) refresh(t);
         }
     }
 
     public void removeTeam(Team t) {
         if (t == null) return;
-        Scoreboard b = board();
-        org.bukkit.scoreboard.Team st = b.getTeam(sbName(t));
-        if (st != null) st.unregister();
+        for (Scoreboard b : boards()) {
+            org.bukkit.scoreboard.Team st = b.getTeam(sbName(t));
+            if (st != null) st.unregister();
+        }
     }
 
     public void refreshAll() {

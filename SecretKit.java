@@ -41,7 +41,16 @@ public class SecretKit implements Listener {
         if (!(plugin.manager().gameOf(p.getUniqueId()) instanceof BattleRoyaleGame)) return;
 
         give(p, enchanted(Material.NETHERITE_CHESTPLATE, Enchantment.PROTECTION, 4));
+        give(p, enchanted(Material.NETHERITE_LEGGINGS, Enchantment.PROTECTION, 4));
         give(p, enchanted(Material.NETHERITE_AXE, Enchantment.SHARPNESS, 5));
+        ItemStack sword = enchanted(Material.NETHERITE_SWORD, Enchantment.SHARPNESS, 5);
+        ItemMeta swordMeta = sword.getItemMeta();
+        swordMeta.addEnchant(Enchantment.KNOCKBACK, 2, true);
+        swordMeta.addEnchant(Enchantment.FIRE_ASPECT, 2, true);
+        swordMeta.addEnchant(Enchantment.SWEEPING_EDGE, 3, true);
+        sword.setItemMeta(swordMeta);
+        give(p, sword);
+        give(p, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 5));
         give(p, new ItemStack(Material.TOTEM_OF_UNDYING, 5));
     }
 

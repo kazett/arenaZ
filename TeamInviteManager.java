@@ -31,7 +31,6 @@ public class TeamInviteManager {
         if (!team.isLeader(inviter.getUniqueId())) return "Cuma ketua yang bisa invite.";
         if (target.equals(inviter)) return "Gak bisa invite diri sendiri.";
         if (tm.of(target) != null) return target.getName() + " udah punya team.";
-        if (team.size() >= Team.MAX_MEMBERS) return "Team penuh.";
         invites.put(target.getUniqueId(),
                 new Invite(team.getKey(), inviter.getUniqueId(), System.currentTimeMillis() + TTL_MS));
 

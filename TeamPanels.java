@@ -60,7 +60,7 @@ public final class TeamPanels {
 
     private static void openNoTeam(ArenaZ plugin, Player p, String error) {
         List<DialogBody> body = new ArrayList<>();
-        body.add(DialogBody.plainMessage(Component.text("Buat team baru (max 4 orang)", HINT), W));
+        body.add(DialogBody.plainMessage(Component.text("Buat team baru (jumlah member bebas)", HINT), W));
         if (error != null) {
             body.add(DialogBody.plainMessage(Component.text(error, NamedTextColor.RED, TextDecoration.BOLD), W));
         }
@@ -96,7 +96,7 @@ public final class TeamPanels {
         List<DialogBody> body = new ArrayList<>();
         body.add(DialogBody.plainMessage(
                 Component.text(t.getName(), t.getColor(), TextDecoration.BOLD)
-                        .append(Component.text("  ·  " + t.size() + "/" + Team.MAX_MEMBERS, NamedTextColor.GRAY)), W));
+                        .append(Component.text("  ·  " + t.size() + " member", NamedTextColor.GRAY)), W));
         StringBuilder members = new StringBuilder();
         for (Map.Entry<UUID, String> e : t.getMembers().entrySet()) {
             if (members.length() > 0) members.append(", ");
@@ -126,7 +126,7 @@ public final class TeamPanels {
                 String err = plugin.teams().disband(p);
                 if (err != null) openTeam(plugin, p, t, err);
                 else {
-                    plugin.teamHud().detach(p.getUniqueId());
+                    plugin.teamHud().refresh(p);
                     p.sendMessage(Component.text("Team dibubarkan.", NamedTextColor.GRAY));
                 }
             }));
@@ -135,7 +135,7 @@ public final class TeamPanels {
                 String err = plugin.teams().leave(p);
                 if (err != null) openTeam(plugin, p, t, err);
                 else {
-                    plugin.teamHud().detach(p.getUniqueId());
+                    plugin.teamHud().refresh(p);
                     p.sendMessage(Component.text("Lu keluar dari team.", NamedTextColor.GRAY));
                 }
             }));

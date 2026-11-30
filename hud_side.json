@@ -1,0 +1,28 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 4
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "zetminigames:font/hud_team_icon.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue080"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "zetminigames:font/hud_logo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue081"
+      ]
+    }
+  ]
+}

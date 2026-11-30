@@ -39,6 +39,7 @@ public class GameManager {
     private final Map<UUID, Lobby> lobbies = new HashMap<>();
     private final Map<UUID, Match> games = new HashMap<>();
     private final Set<Match> active = new HashSet<>();
+    private final Map<Match, List<UUID>> tagSuspended = new HashMap<>();
 
     public GameManager(ArenaZ plugin) {
         this.plugin = plugin;
@@ -222,6 +223,11 @@ public class GameManager {
         active.add(g);
         for (Player p : players) games.put(p.getUniqueId(), g);
         for (Player p : specs) games.put(p.getUniqueId(), g);
+        if (!(lobby.settings.type == GameType.BATTLEROYALE && lobby.settings.brTeamMode)) {
+            List<UUID> tagged = new ArrayList<>(g.playerIds());
+            tagSuspended.put(g, tagged);
+            plugin.teamTags().suspend(tagged);
+        }
         plugin.teamHud().setPaused(true);
         if (!g.begin()) {
             plugin.teamHud().setPaused(false);
@@ -529,6 +535,8 @@ public class GameManager {
     public void unregister(Match g) {
         for (UUID id : g.playerIds()) games.remove(id, g);
         active.remove(g);
+        List<UUID> tagged = tagSuspended.remove(g);
+        if (tagged != null) plugin.teamTags().resume(tagged);
         if (active.isEmpty()) plugin.teamHud().setPaused(false);
     }
 

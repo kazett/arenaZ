@@ -10,7 +10,7 @@ SPR=pack-build/assets/minecraft/textures/gui/sprites
 mkdir -p pack-build/assets/zetminigames/font "$FONT" "$SPR/boss_bar" "$SPR/widget"
 
 cp pack.mcmeta pack-build/pack.mcmeta
-cp hud.json hud_low.json hud_top.json hud_bottom.json hud_team.json panel.json \
+cp hud.json hud_low.json hud_top.json hud_bottom.json hud_team.json hud_side.json panel.json \
    gui.json gui_b.json gui_v1.json gui_v3.json pack-build/assets/zetminigames/font/
 
 for f in hud_panel hud_frame hud_skull hud_item hud_alive hud_logo hud_border \

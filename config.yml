@@ -1,4 +1,4 @@
-# Team (max 4)
+# Team (jumlah member bebas)
 team:
   hud-enabled: true
   nametag-enabled: true
@@ -16,10 +16,21 @@ hud:
   head-advance: 8
   # Lebar slot kepala, minimal 10.
   slot-width: 11
+  # Sidebar kanan-tengah (roster team / hidup / kill). Posisi dipegang vanilla, ikut GUI scale pemain.
+  # false = sidebar mati total (balik ke HUD tengah doang).
+  sidebar-enabled: true
+  # Geser sidebar ke atas dari tengah: jumlah baris kosong di bawah (0 = pas tengah, tiap baris ~4.5px naik).
+  sidebar-lift: 3
+  # Nama di judul sidebar (di sebelah logo)
+  server-name: "ARENAZ"
+  # Zona waktu jam/tanggal di HUD (Asia/Jakarta = WIB, Asia/Makassar = WITA, Asia/Jayapura = WIT)
+  timezone: "Asia/Jakarta"
+  # true = jam tampil sampai detik
+  clock-seconds: false
 
 battleroyale:
   # Versi config. Di bawah 4 = nilai lama ditimpa otomatis.
-  rev: 3
+  rev: 5
   center:
     # true = cari titik tengah daratan, false = pakai x/z.
     auto: true
@@ -28,21 +39,24 @@ battleroyale:
   sky:
     y: 300
     radius: 24
+    # Platform per team (mode Team): radius dan jarak antar pusat platform
+    team-radius: 16
+    team-spacing: 100
   # Waktu di platform sebelum countdown (detik)
   ready-seconds: 30
   zone:
-    start-size: 1000
+    start-size: 5000
     final-size: 20
     # Jumlah tahap zona, diacak min-max
     min-stages: 8
     max-stages: 12
-    # Detik sampai zona final-size (1200 = menit 20)
-    total-seconds: 1200
+    # Detik sampai zona final-size (2100 = menit 35)
+    total-seconds: 2100
     min-wait-seconds: 45
     min-shrink-seconds: 30
     damage: 1.0
-    # Zona paksa setelah total-seconds: size-1 di +gap, size-2 di +2*gap
-    force-gap-seconds: 300
+    # Zona paksa setelah total-seconds: size-1 selesai di +gap (menit 45), size-2 di +2*gap
+    force-gap-seconds: 600
     force-shrink-seconds: 60
     force-size-1: 10
     force-size-2: 1

@@ -86,6 +86,10 @@ public class Commands implements CommandExecutor, TabCompleter {
     }
 
     private boolean handleTeamup(Player p, String[] args) {
+        if (plugin.manager().gameOf(p.getUniqueId()) != null) {
+            p.sendMessage(Component.text("Fitur team gak bisa dipakai pas lagi di dalam game.", NamedTextColor.RED));
+            return true;
+        }
         String sub = args.length > 0 ? args[0].toLowerCase() : "";
         switch (sub) {
             case "accept" -> plugin.teamInvites().accept(p);
@@ -94,15 +98,11 @@ public class Commands implements CommandExecutor, TabCompleter {
                 String err = plugin.teams().leave(p);
                 p.sendMessage(Component.text(err == null ? "Keluar dari team." : err,
                         err == null ? NamedTextColor.GRAY : NamedTextColor.RED));
-                if (err == null) plugin.teamHud().detach(p.getUniqueId());
+                if (err == null) plugin.teamHud().refresh(p);
             }
             case "hud" -> {
-                boolean on = plugin.getConfig().getBoolean("team.hud-enabled", true);
-                plugin.getConfig().set("team.hud-enabled", !on);
-                plugin.saveConfig();
-                if (on) plugin.teamHud().detach(p.getUniqueId());
-                else plugin.teamHud().refresh(p);
-                p.sendMessage(Component.text("Team HUD: " + (!on ? "ON" : "OFF"), NamedTextColor.YELLOW));
+                boolean on = plugin.teamHud().toggle(p);   // per pemain, bukan satu server
+                p.sendMessage(Component.text("HUD: " + (on ? "ON" : "OFF"), NamedTextColor.YELLOW));
             }
             default -> TeamPanels.open(plugin, p);
         }

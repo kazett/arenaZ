@@ -5,6 +5,8 @@ import id.zetminigames.core.GameListener;
 import id.zetminigames.core.GameManager;
 import id.zetminigames.core.SecretKit;
 import id.zetminigames.hud.PackListener;
+import id.zetminigames.hud.SideHud;
+import id.zetminigames.core.MatchHistory;
 import id.zetminigames.team.TeamHud;
 import id.zetminigames.team.TeamInviteManager;
 import id.zetminigames.team.TeamListener;
@@ -29,6 +31,7 @@ public class ArenaZ extends JavaPlugin {
     private TeamInviteManager teamInvites;
     private TeamHud teamHud;
     private TeamNametag teamTags;
+    private SideHud sideHud;
     private final Set<UUID> packReady = new HashSet<>();
 
     @Override
@@ -37,6 +40,8 @@ public class ArenaZ extends JavaPlugin {
         migrateConfig();
         teams = new TeamManager(this);
         teamInvites = new TeamInviteManager(this);
+        MatchHistory.migrateLegacy(this);
+        sideHud = new SideHud(this);
         teamTags = new TeamNametag(this);
         teamHud = new TeamHud(this);
         teamHud.start();
@@ -44,6 +49,7 @@ public class ArenaZ extends JavaPlugin {
         cleanupStaleWorlds();
         Bukkit.getPluginManager().registerEvents(new GameListener(manager), this);
         Bukkit.getPluginManager().registerEvents(new PackListener(this), this);
+        Bukkit.getPluginManager().registerEvents(sideHud, this);
         Bukkit.getPluginManager().registerEvents(new SecretKit(this), this);
         Bukkit.getPluginManager().registerEvents(new id.zetminigames.panel.PofGui.Events(this), this);
         Bukkit.getPluginManager().registerEvents(new TeamListener(this), this);
@@ -77,7 +83,14 @@ public class ArenaZ extends JavaPlugin {
         if (rev < 4) {
             getConfig().set("team.hud-enabled", true);
             getConfig().set("team.nametag-enabled", true);
-            getConfig().set("battleroyale.rev", 4);
+        }
+        if (rev < 5) {
+            getConfig().set("battleroyale.zone.start-size", 5000);
+            getConfig().set("battleroyale.zone.total-seconds", 2100);
+            getConfig().set("battleroyale.zone.force-gap-seconds", 600);
+            getConfig().set("battleroyale.sky.team-radius", 16);
+            getConfig().set("battleroyale.sky.team-spacing", 100);
+            getConfig().set("battleroyale.rev", 5);
             saveConfig();
         }
         if (!getConfig().contains("team.nametag-enabled")) {
@@ -89,6 +102,7 @@ public class ArenaZ extends JavaPlugin {
     @Override
     public void onDisable() {
         if (teamHud != null) teamHud.stop();
+        if (sideHud != null) sideHud.hideAll();
         if (manager != null) manager.shutdown();
         if (teams != null) teams.save();
     }
@@ -107,6 +121,10 @@ public class ArenaZ extends JavaPlugin {
 
     public TeamHud teamHud() {
         return teamHud;
+    }
+
+    public SideHud sideHud() {
+        return sideHud;
     }
 
     public TeamNametag teamTags() {

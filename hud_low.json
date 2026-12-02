@@ -32,7 +32,7 @@
     },
     {
       "type": "bitmap",
-      "file": "zetminigames:font/hud_border.png",
+      "file": "jingarena:font/hud_border.png",
       "ascent": -23,
       "height": 8,
       "chars": [
@@ -41,7 +41,7 @@
     },
     {
       "type": "bitmap",
-      "file": "zetminigames:font/hud_br.png",
+      "file": "jingarena:font/hud_br.png",
       "ascent": -23,
       "height": 8,
       "chars": [
@@ -50,7 +50,7 @@
     },
     {
       "type": "bitmap",
-      "file": "zetminigames:font/hud_arrows.png",
+      "file": "jingarena:font/hud_arrows.png",
       "ascent": -23,
       "height": 8,
       "chars": [
